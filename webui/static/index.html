@@ -2065,8 +2065,8 @@ automatically); unknown or low-confidence cases go to the UNMATCHED bin">
               <input type="number" id="msFeedDecRate" min="100" max="5000" step="50"></div>
             <div class="ss2Only"><label title="Distance the SS2 firmware spends ramping up to speed at the start of a cycle. Not used by SortIQ-Pico firmware — its Accel setting covers this."><span class="msN">Launch ramp</span><br><span class="msH">SS2 firmware only</span></label>
               <input type="number" id="msFeedLaunch" min="0" max="200"></div>
-            <div><label title="How far the wheel turns each cycle before it starts watching for its position sensor. It only needs to get close — the sensor finishes every cycle precisely. Roughly the pocket-to-pocket distance (60 suits this wheel)."><span class="msN">Cycle steps</span><br><span class="msH">wheel travel per case</span></label>
-              <input type="number" id="msFeedSteps" min="30" max="200"></div>
+            <div><label title="How far the wheel turns each cycle before it starts watching for its position sensor. It only needs to get close — the sensor finishes every cycle precisely. Roughly the pocket-to-pocket distance: 60 on the CS7.2 and sort-arm wheels, 3 on the servo carousel, which must stay under one station (48)."><span class="msN">Cycle steps</span><br><span class="msH">wheel travel per case</span></label>
+              <input type="number" id="msFeedSteps" min="2" max="200"></div>
             <div><label title="After the sensor trips, the wheel travels this much further before stopping — fine alignment of the pocket over the drop port. 0 = stop exactly at the sensor."><span class="msN">Homing offset</span><br><span class="msH">stop position past the sensor</span></label>
               <input type="number" id="msFeedHome" min="0" max="30"></div>
           </div>

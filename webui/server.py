@@ -4377,16 +4377,26 @@ def _log_progress(text):
     return stage, seen, _STAGE_EPOCHS[stage]
 
 
+# photos per batch in the no-gradient embed passes. Keras keeps every
+# layer's output alive through such a pass, so this sets the peak memory of
+# the whole run on either device: at the tools' default of 64 a CPU run
+# peaks past 16 GB and the system kills it; at 8 it stays under 7 GB.
+# It has no effect on the trained model.
+_EMBED_BATCH = "8"
+
+
 def _teacher_cmd(python):
     return [python, "-u", "tools/embedding_bench2.py",
             "--tag", "app_teacher", "--backbone", "convnext_tiny",
-            "--img-size", "224", "--holdout", "0"]
+            "--img-size", "224", "--holdout", "0",
+            "--embed-batch", _EMBED_BATCH]
 
 
 def _distill_cmd(python):
     return [python, "-u", "tools/distill_student.py",
             "--teacher", "embedding_bench2_app_teacher.keras",
-            "--img-size", "480", "--out-prefix", "candidate_app"]
+            "--img-size", "480", "--out-prefix", "candidate_app",
+            "--embed-batch", _EMBED_BATCH]
 
 
 class _TrainFail(Exception):
@@ -4433,9 +4443,9 @@ def _train_gpu():
         ' crops"',
         'cd "$W"',
         "echo STAGE_TEACHER",
-        " ".join(_teacher_cmd(py) + ["--embed-batch", "8"]),
+        " ".join(_teacher_cmd(py)),
         "echo STAGE_DISTILL",
-        " ".join(_distill_cmd(py) + ["--embed-batch", "8"]),
+        " ".join(_distill_cmd(py)),
         'for ext in tflite keras json; do',
         '  cp "$W/$P/models/candidate_app.$ext" "$SRC/$P/models/"',
         'done',

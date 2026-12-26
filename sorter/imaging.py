@@ -17,6 +17,9 @@ HEAD_MARGIN = 1.08     # head crop half-size as a fraction of head radius
 #   "primer_only" round primer crop for verifying primer seating/
 #                 orientation; pocket_frac is how much of the primer to show.
 CROP_MODE = "normal"
+# primer_only models judge blur on the ring outside this pocket edge
+# (fraction of head radius), not on the pocket they classify
+PRIMER_GATE_FRAC = 0.42
 # Per-model look controls, applied to every finished crop so capture,
 # training, and sorting always see identical processing. Exists because
 # some cameras (the project's OV3660 module) ignore their UVC exposure/
@@ -151,10 +154,15 @@ def donut_sharpness(img, center=None, rim_scale=None, pocket_frac=None):
     rim = c / HEAD_MARGIN                    # the crop's half-size is r*MARGIN
     yy, xx = np.ogrid[:DONUT_SIZE, :DONUT_SIZE]
     d = np.hypot(xx - c + 0.5, yy - c + 0.5)
-    if CROP_MODE == "primer_only":           # primer models read the pocket
-        region = d <= rim * frac - 2
-    else:
-        region = (d >= rim * frac + 2) & (d <= rim * 0.95)
+    if CROP_MODE == "primer_only":
+        # a primer model's pocket_frac sets how much of the pocket it shows,
+        # not where the pocket ends — and an empty pocket is a featureless
+        # hole that scores as blur however sharp the frame is. Judge the
+        # frame on the lettering ring outside the standard pocket edge
+        # instead: it has texture whatever the primer state, so one floor
+        # fits primed and empty cases alike.
+        frac = PRIMER_GATE_FRAC
+    region = (d >= rim * frac + 2) & (d <= rim * 0.95)
     return float(lap[region].var())
 
 
